@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vote Success | VoteSure+</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+</head>
+
+<body class="auth-layout">
+    <div class="blob"
+        style="top: 20%; left: 30%; background: linear-gradient(135deg, rgba(16,185,129,0.2) 0%, rgba(99,102,241,0.2) 100%);">
+    </div>
+
+    <div class="container">
+        <div class="card" style="text-align: center;">
+            <div
+                style="width: 100px; height: 100px; background: rgba(16, 185, 129, 0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 48px; margin: 0 auto 32px;">
+                🎉
+            </div>
+            <h1 class="title" style="margin-bottom: 16px;">Ballot Confirmed!</h1>
+            <p class="subtitle" style="margin-bottom: 40px;">
+                Your vote has been securely encrypted and recorded in the consensus ledger.
+                Thank you for participating in the democratic process.
+            </p>
+
+            <div
+                style="background: rgba(255,255,255,0.03); border: 1px solid var(--glass-border); border-radius: 16px; padding: 24px; margin-bottom: 40px; text-align: left;">
+                <div
+                    style="font-size: 11px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; margin-bottom: 12px;">
+                    Security Receipt</div>
+                <div style="font-family: monospace; font-size: 13px; color: var(--success); word-break: break-all;">
+                    TXN-{{ range(100000, 999999) | random }}-SEC-CONSENSUS-{{ range(1000, 9999) | random }}
+                </div>
+            </div>
+
+            <button class="btn-submit" onclick="location.href='/'">Return to Dashboard</button>
+        </div>
+    </div>
+</body>
+
+</html>

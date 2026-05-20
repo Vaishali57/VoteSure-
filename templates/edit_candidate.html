@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Candidate | VoteSure+ Admin</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+    <style>
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            border-radius: 8px;
+            color: white;
+            font-size: 14px;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-block;
+            margin-right: 12px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #000;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid var(--glass-border);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="blob" style="top: -100px; right: -100px;"></div>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="brand">VoteSure+</div>
+        <ul class="sidebar-menu">
+            <li><a href="/" class="sidebar-item">🛡️ <span>Dashboard</span></a></li>
+            <li><a href="/manage_candidates" class="sidebar-item active">📝 <span>Manage Candidates</span></a></li>
+            <li><a href="/view_voters" class="sidebar-item">👥 <span>View Voters</span></a></li>
+            <li><a href="/voting_status" class="sidebar-item">📊 <span>Voting Status</span></a></li>
+            <li><a href="/results" class="sidebar-item">🏆 <span>Results</span></a></li>
+            <li><a href="http://localhost:5000" class="sidebar-item">🌐 <span>Public Site</span></a></li>
+            <li style="margin-top: auto;"><a href="/logout" class="sidebar-item">🚪 <span>Logout</span></a></li>
+        </ul>
+    </div>
+
+    <div class="main-content">
+        <header style="margin-bottom: 32px;">
+            <h1 class="title" style="text-align: left; margin-bottom: 8px;">Edit Candidate</h1>
+            <p style="color: var(--text-muted);">Update candidate information below.</p>
+        </header>
+
+        {% with messages = get_flashed_messages() %}
+        {% if messages %}
+        <div
+            style="background: rgba(239, 68, 68, 0.1); border-left: 4px solid var(--error); padding: 16px; border-radius: 12px; margin-bottom: 24px;">
+            {% for message in messages %}
+            <p style="color: var(--error); font-weight: 600;">{{ message }}</p>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+
+        <div class="card" style="max-width: 600px;">
+            <form method="POST">
+                <div class="form-group">
+                    <label>Candidate ID</label>
+                    <input type="text" value="{{ candidate.id }}" disabled
+                        style="background: rgba(255, 255, 255, 0.02); cursor: not-allowed;">
+                    <small style="color: var(--text-muted); font-size: 12px;">ID cannot be changed</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="name">Candidate Name *</label>
+                    <input type="text" id="name" name="name" value="{{ candidate.name }}" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="symbol">Symbol (Emoji) *</label>
+                    <input type="text" id="symbol" name="symbol" value="{{ candidate.symbol }}" required maxlength="10">
+                </div>
+
+                <div class="form-group">
+                    <label for="label">Party Name *</label>
+                    <input type="text" id="label" name="label" value="{{ candidate.label }}" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="constituency">Constituency *</label>
+                    <select id="constituency" name="constituency" required style="width: 100%; padding: 12px; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--glass-border); border-radius: 8px; color: white; font-size: 14px;">
+                        <option value="Kodagu" style="color: black;" {% if candidate.constituency == 'Kodagu' %}selected{% endif %}>Kodagu</option>
+                        <option value="Bangalore" style="color: black;" {% if candidate.constituency == 'Bangalore' %}selected{% endif %}>Bangalore</option>
+                        <option value="Uttara Karnataka" style="color: black;" {% if candidate.constituency == 'Uttara Karnataka' %}selected{% endif %}>Uttara Karnataka</option>
+                        <option value="Mangalore" style="color: black;" {% if candidate.constituency == 'Mangalore' %}selected{% endif %}>Mangalore</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="area">Area *</label>
+                    <input type="text" id="area" name="area" value="{{ candidate.area }}" required style="width: 100%; padding: 12px; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--glass-border); border-radius: 8px; color: white; font-size: 14px;">
+                </div>
+
+                <div class="form-group">
+                    <label for="ward">Ward *</label>
+                    <input type="text" id="ward" name="ward" value="{{ candidate.ward }}" required style="width: 100%; padding: 12px; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--glass-border); border-radius: 8px; color: white; font-size: 14px;">
+                </div>
+
+                <div style="margin-top: 32px;">
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                    <a href="/manage_candidates" class="btn btn-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+
+</html>

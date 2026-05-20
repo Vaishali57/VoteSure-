@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | VoteSure+ Admin</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+    <style>
+        .action-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 24px;
+            text-decoration: none;
+            color: white;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .action-card:hover {
+            background: rgba(99, 102, 241, 0.1);
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .icon-box {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: rgba(99, 102, 241, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .candidate-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .candidate-row:last-child {
+            border-bottom: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="blob" style="top: -100px; right: -100px;"></div>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="brand">VoteSure+</div>
+        <ul class="sidebar-menu">
+            <li><a href="/" class="sidebar-item active">🛡️ <span>Dashboard</span></a></li>
+            <li><a href="/manage_candidates" class="sidebar-item">📝 <span>Manage Candidates</span></a></li>
+            <li><a href="/view_voters" class="sidebar-item">👥 <span>View Voters</span></a></li>
+            <li><a href="/voting_status" class="sidebar-item">📊 <span>Voting Status</span></a></li>
+            <li><a href="/upload_faces" class="sidebar-item">📸 <span>Upload Faces</span></a></li>
+            <li><a href="/results" class="sidebar-item">🏆 <span>Results</span></a></li>
+            <li><a href="http://localhost:5000" class="sidebar-item">🌐 <span>Public Site</span></a></li>
+            <li style="margin-top: auto;"><a href="/logout" class="sidebar-item">🚪 <span>Logout</span></a></li>
+
+        </ul>
+    </div>
+
+    <div class="main-content">
+        <header style="margin-bottom: 48px;">
+            <h1 class="title" style="text-align: left; margin-bottom: 8px;">System Overview</h1>
+            <p style="color: var(--text-muted);">Real-time election intelligence and ballot management.</p>
+        </header>
+
+        {% with messages = get_flashed_messages() %}
+        {% if messages %}
+        <div
+            style="background: rgba(16, 185, 129, 0.1); border-left: 4px solid var(--success); padding: 16px; border-radius: 12px; margin-bottom: 32px;">
+            {% for message in messages %}
+            <p style="color: var(--success); font-weight: 600;">{{ message }}</p>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+
+
+            <div class="stat-card" style="border-color: rgba(251, 191, 36, 0.3);">
+                <div class="stat-header">
+                    <span class="stat-label">Pending Voters</span>
+                    <span style="color: var(--warning); font-size: 12px; font-weight: 700;">WAITING</span>
+                </div>
+                <div class="stat-val">{{ pending_voters }}</div>
+                <p style="color: var(--text-muted); font-size: 14px; margin-top: 8px;">Yet to cast their vote</p>
+            </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1.5fr; gap: 32px; margin-top: 32px;">
+            <div class="card">
+                <h3 style="margin-bottom: 24px; font-size: 20px;">Quick Actions</h3>
+                <div style="display: flex; flex-direction: column; gap: 16px;">
+                    <a href="/manage_candidates" class="action-card">
+                        <div class="icon-box">📝</div>
+                        <div>
+                            <div style="font-weight: 700;">Manage Candidates</div>
+                            <div style="font-size: 13px; color: var(--text-muted);">Add, edit, or remove candidates
+                            </div>
+                        </div>
+                    </a>
+                    <a href="/view_voters" class="action-card">
+                        <div class="icon-box">👥</div>
+                        <div>
+                            <div style="font-weight: 700;">View Voters</div>
+                            <div style="font-size: 13px; color: var(--text-muted);">See all registered voters</div>
+                        </div>
+                    </a>
+                    <a href="/voting_status" class="action-card">
+                        <div class="icon-box">📊</div>
+                        <div>
+                            <div style="font-weight: 700;">Voting Status</div>
+                            <div style="font-size: 13px; color: var(--text-muted);">Monitor voter participation</div>
+                        </div>
+                    </a>
+                    <a href="/results" class="action-card">
+                        <div class="icon-box">🏆</div>
+                        <div>
+                            <div style="font-weight: 700;">View Results</div>
+                            <div style="font-size: 13px; color: var(--text-muted);">Detailed voting breakdown</div>
+                        </div>
+                    </a>
+                    <a href="/logout" class="action-card" style="border-color: rgba(244, 63, 94, 0.2);">
+                        <div class="icon-box" style="background: rgba(244, 63, 94, 0.1); color: var(--error);">🔒</div>
+                        <div>
+                            <div style="font-weight: 700; color: var(--error);">Secure Logout</div>
+                            <div style="font-size: 13px; color: var(--text-muted);">Terminate admin session</div>
+                        </div>
+                    </a>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 style="margin-bottom: 24px; font-size: 20px;">Active Ballot Candidates</h3>
+                <div
+                    style="background: rgba(0,0,0,0.2); border-radius: 16px; overflow: hidden; border: 1px solid var(--glass-border);">
+                    {% for c in candidates %}
+                    <div class="candidate-row">
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <img src="{{ url_for('static', filename=c.photo) }}" alt="Candidate" width="40" height="40" style="object-fit: cover; border-radius: 50%; border: 1px solid var(--glass-border);">
+                            <div>
+                                <div style="font-weight: 700; font-size: 14px;">{{ c.name }}</div>
+                                <div style="display: flex; align-items: center; gap: 4px;">
+                                    {% if 'images/' in c.symbol %}
+                                    <img src="{{ url_for('static', filename=c.symbol) }}" alt="Logo" width="16" height="16" style="object-fit: contain;">
+                                    {% endif %}
+                                    <span style="font-size: 11px; color: var(--text-muted);">{{ c.label }}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div
+                            style="font-size: 12px; font-weight: 700; color: var(--text-muted); padding: 4px 12px; background: rgba(255,255,255,0.05); border-radius: 20px;">
+                            ID: {{ c.id }}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

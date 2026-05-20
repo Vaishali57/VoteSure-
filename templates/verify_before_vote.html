@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Identity Scan - VoteSure+</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/webcamjs/1.0.26/webcam.min.js"></script>
+    <style>
+        .verification-container {
+            max-width: 700px;
+            width: 100%;
+            text-align: center;
+        }
+
+        #my_camera {
+            width: 400px !important;
+            height: 300px !important;
+            margin: 0 auto 30px;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 4px solid var(--border-color);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .method-tabs {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 32px;
+            justify-content: center;
+        }
+
+        .tab-btn {
+            padding: 12px 32px;
+            border: 2px solid var(--border-color);
+            background: var(--glass-bg);
+            color: var(--text-main);
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .tab-btn:hover {
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.1);
+        }
+
+        .tab-btn.active {
+            border-color: var(--primary);
+            background: var(--primary);
+            color: white;
+        }
+
+        .method-content {
+            display: none;
+        }
+
+        .method-content.active {
+            display: block;
+        }
+
+        .upload-area {
+            border: 2px dashed var(--border-color);
+            border-radius: 16px;
+            padding: 48px 24px;
+            margin-bottom: 24px;
+            background: var(--glass-bg);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .upload-area:hover {
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.05);
+        }
+
+        .upload-area.dragover {
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.1);
+        }
+
+        #preview_image {
+            max-width: 400px;
+            max-height: 300px;
+            border-radius: 12px;
+            margin: 20px auto;
+            display: none;
+            border: 4px solid var(--border-color);
+        }
+
+        @media (max-width: 500px) {
+            #my_camera {
+                width: 100% !important;
+                height: auto !important;
+            }
+
+            .method-tabs {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="decoration-circle circle-1"></div>
+    <div class="decoration-circle circle-2"></div>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="brand">VoteSure+</div>
+        <ul class="sidebar-menu">
+            <li><a href="/" class="sidebar-item">🏠 <span>Home</span></a></li>
+            <li><a href="/about" class="sidebar-item">ℹ️ <span>About System</span></a></li>
+            <li><a href="/vote" class="sidebar-item active">🗳️ <span>Cast Vote</span></a></li>
+            <li><a href="/profile" class="sidebar-item">👤 <span>My Profile</span></a></li>
+            <li style="margin-top: auto;"><a href="/logout" class="sidebar-item">🚪 <span>Logout</span></a></li>
+        </ul>
+    </div>
+
+    <div class="main-content" style="display: flex; align-items: center; justify-content: center;">
+        <div class="verification-container">
+            <div class="card">
+                <span style="font-size: 50px; display: block; margin-bottom: 20px;">📸</span>
+                <h1 class="title">Face Verification</h1>
+                <p style="color: var(--text-muted); margin-bottom: 30px;">
+                    Choose your preferred method to verify your identity before casting your vote.
+                </p>
+
+                <!-- Method Selection Tabs -->
+                <div class="method-tabs">
+                    <button class="tab-btn active">
+                        📷 Use Webcam
+                    </button>
+                </div>
+
+                <!-- Webcam Method -->
+                <div id="webcam_method" class="method-content active">
+                    <div id="my_camera"></div>
+                    <button id="capture_btn" onclick="take_snapshot()" class="btn-submit">Perform Identity Scan</button>
+                </div>
+
+
+
+                <div id="status_message" style="margin-top: 20px; font-weight: 600; min-height: 24px;"></div>
+
+                <p style="margin-top: 25px; font-size: 12px; color: var(--text-muted);">
+                    By proceeding, you agree to biometric authentication for voting integrity.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script language="JavaScript">
+        let currentMethod = 'webcam';
+        let uploadedImageData = null;
+
+        // Initialize webcam
+        Webcam.set({
+            width: 400,
+            height: 300,
+            image_format: 'jpeg',
+            jpeg_quality: 90,
+            constraints: { facingMode: "user" }
+        });
+        Webcam.attach('#my_camera');
+
+
+        // Webcam capture
+        function take_snapshot() {
+            const btn = document.getElementById('capture_btn');
+            const status = document.getElementById('status_message');
+
+            btn.disabled = true;
+            btn.innerText = 'Processing...';
+            status.innerText = 'Comparing with reference image...';
+            status.style.color = 'var(--text-main)';
+
+            Webcam.snap(function (data_uri) {
+                verifyFace(data_uri, btn, status);
+            });
+        }
+
+
+
+        // Common verification function
+        function verifyFace(imageData, btn, status) {
+            fetch('/api/verify_face', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ image: imageData })
+            })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.matched) {
+                        status.innerText = '✅ Identity Verified! Redirecting...';
+                        status.style.color = 'var(--success-color)';
+                        setTimeout(() => {
+                            window.location.href = '/vote';
+                        }, 1500);
+                    } else {
+                        status.innerText = '❌ Face does not match. Please try again.';
+                        status.style.color = 'var(--error-color)';
+                        btn.disabled = false;
+                        btn.innerText = 'Retry Identity Scan';
+                    }
+                })
+                .catch(err => {
+                    status.innerText = '⚠️ Error: ' + err.message;
+                    status.style.color = 'var(--error-color)';
+                    btn.disabled = false;
+                    btn.innerText = 'Retry Identity Scan';
+                });
+        }
+    </script>
+
+</body>
+
+</html>

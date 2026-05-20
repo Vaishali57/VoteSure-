@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify OTP - VoteSure+</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <style>
+        .otp-container {
+            width: 380px;
+            max-width: 95%;
+            background: white;
+            color: #333;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.15);
+            text-align: center;
+        }
+        .otp-title {
+            color: #dd2476;
+            margin-bottom: 10px;
+        }
+        .otp-info {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 20px;
+        }
+        .otp-form input {
+            width: 100%;
+            padding: 12px;
+            font-size: 18px;
+            text-align: center;
+            letter-spacing: 2px;
+            border: 2px solid #e6e6e6;
+            border-radius: 6px;
+            margin-bottom: 15px;
+        }
+        .otp-form input:focus {
+            outline: none;
+            border-color: #dd2476;
+            box-shadow: 0 0 0 3px rgba(221, 36, 118, 0.1);
+        }
+        .otp-resend {
+            font-size: 13px;
+            color: #666;
+            margin-top: 15px;
+        }
+        .otp-resend a {
+            color: #dd2476;
+            text-decoration: none;
+        }
+        .otp-resend a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<header class="navbar">
+    <div class="logo">Vote<span>Sure+</span></div>
+    <nav>
+        <a href="/">Home</a>
+        <a href="/register">Back</a>
+    </nav>
+</header>
+
+<!-- OTP VERIFICATION -->
+<section class="hero register-hero">
+    <div class="hero-content">
+        <div class="otp-container">
+            <h2 class="otp-title">🔐 Verify Phone Number</h2>
+            <p class="otp-info">
+                An OTP has been sent to<br>
+                <strong>+1-555-123-4567</strong>
+            </p>
+
+            
+            
+            
+
+            <form method="POST" class="otp-form">
+                <input type="text" name="otp" placeholder="Enter 6-digit OTP" maxlength="6" pattern="[0-9]{6}" required autofocus>
+                <button type="submit" class="btn primary">Verify OTP</button>
+            </form>
+
+            <div class="otp-resend">
+                Didn't receive OTP?<br>
+                <a href="/register">Try another phone number</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+</body>
+</html>

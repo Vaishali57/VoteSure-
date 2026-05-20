@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Candidate Selection - VoteSure+</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+    <style>
+        .candidates-container {
+            max-width: 900px;
+            width: 100%;
+        }
+
+        .candidates-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .candidate-card {
+            background: var(--card-bg);
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            padding: 25px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .candidate-card:hover {
+            border-color: var(--primary-color);
+            background: rgba(30, 112, 209, 0.05);
+            transform: translateY(-5px);
+        }
+
+        .candidate-card.selected {
+            border-color: var(--primary-color);
+            background: rgba(30, 112, 209, 0.1);
+        }
+
+        .card-symbol {
+            font-size: 40px;
+            margin-bottom: 15px;
+            display: block;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="decoration-circle circle-1"></div>
+    <div class="decoration-circle circle-2"></div>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="brand">VoteSure+</div>
+        <ul class="sidebar-menu">
+            <li><a href="/" class="sidebar-item">🏠 <span>Home</span></a></li>
+            <li><a href="/about" class="sidebar-item">ℹ️ <span>About System</span></a></li>
+            <li><a href="/vote" class="sidebar-item active">🗳️ <span>Cast Vote</span></a></li>
+            <li><a href="/profile" class="sidebar-item">👤 <span>My Profile</span></a></li>
+            <li style="margin-top: auto;"><a href="/logout" class="sidebar-item">🚪 <span>Logout</span></a></li>
+        </ul>
+    </div>
+
+    <div class="main-content" style="display: flex; align-items: center; justify-content: center;">
+        <div class="candidates-container">
+            <h1 class="title">Candidate Selection</h1>
+            <p style="text-align: center; color: var(--text-muted); margin-bottom: 30px;">
+                Review the verified candidates below to proceed with your vote.
+            </p>
+
+            {% with messages = get_flashed_messages() %}
+            {% if messages %}
+            <div style="margin-bottom: 20px; color: var(--error-color); text-align: center;">
+                {% for message in messages %}
+                <p>{{ message }}</p>
+                {% endfor %}
+            </div>
+            {% endif %}
+            {% endwith %}
+
+            {% if not current_user_verified %}
+            <div class="card" style="text-align: center;">
+                <div style="font-size: 50px; margin-bottom: 20px;">🔒</div>
+                <h2>Verification Required</h2>
+                <p style="margin-bottom: 30px; color: var(--text-muted);">
+                    To protect election integrity, you must complete biometric face verification before casting your
+                    ballot.
+                </p>
+                <center>
+                    <button class="btn-submit" style="max-width: 300px;"
+                        onclick="location.href='/verify_before_vote'">Start Face Verification</button>
+                </center>
+            </div>
+            {% else %}
+            {% else %}
+            <form action="/vote" method="POST">
+                
+                <div style="margin-top: 30px; margin-bottom: 20px;">
+                    <label for="regionDropdown" style="color: var(--text-muted); font-weight: bold; margin-bottom: 8px; display: block;">Select Region</label>
+                    <select id="regionDropdown" onchange="filterAreas()" style="width: 100%; max-width: 400px; padding: 12px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-main); font-size: 16px;">
+                        <option value="">-- Choose a Region --</option>
+                        <option value="Kodagu">Kodagu</option>
+                        <option value="Bangalore">Bangalore</option>
+                        <option value="Uttara Karnataka">Uttara Karnataka</option>
+                        <option value="Mangalore">Mangalore</option>
+                    </select>
+                </div>
+
+                <div id="areaContainer" style="display: none; margin-bottom: 30px;">
+                    <label for="areaDropdown" style="color: var(--text-muted); font-weight: bold; margin-bottom: 8px; display: block;">Select Area</label>
+                    <select id="areaDropdown" onchange="filterWards()" style="width: 100%; max-width: 400px; padding: 12px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-main); font-size: 16px;">
+                        <option value="">-- Choose an Area --</option>
+                    </select>
+                </div>
+
+                <div id="wardContainer" style="display: none; margin-bottom: 30px;">
+                    <label for="wardDropdown" style="color: var(--text-muted); font-weight: bold; margin-bottom: 8px; display: block;">Select Ward</label>
+                    <select id="wardDropdown" onchange="showCandidates()" style="width: 100%; max-width: 400px; padding: 12px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-main); font-size: 16px;">
+                        <option value="">-- Choose a Ward --</option>
+                    </select>
+                </div>
+
+                <div id="candidatesDisplay" style="display: none; margin-bottom: 30px;">
+                    <label for="candidateDropdown" style="color: var(--text-muted); font-weight: bold; margin-bottom: 8px; display: block;">Select Candidate</label>
+                    <select id="candidateDropdown" name="candidate" onchange="enableSubmit()" style="width: 100%; max-width: 400px; padding: 12px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-main); font-size: 16px;" required>
+                        <option value="">-- Choose a Candidate --</option>
+                    </select>
+                </div>
+
+                <center>
+                    <button type="submit" id="submitVoteBtn" class="btn-submit" style="max-width: 300px; margin-top: 30px; display: none;">Proceed to Cast Ballot</button>
+                </center>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+
+    <script>
+        const allCandidates = [
+            {% for c in candidates %}
+            {
+                id: "{{ c.id }}",
+                name: "{{ c.name }}",
+                symbol: "{{ c.symbol }}",
+                party: "{{ c.label }}",
+                region: "{{ c.constituency }}",
+                area: "{{ c.area }}",
+                ward: "{{ c.ward }}"
+            }{% if not loop.last %},{% endif %}
+            {% endfor %}
+        ];
+
+        const regionToAreas = {};
+        const areaToWards = {};
+        allCandidates.forEach(c => {
+            if (!regionToAreas[c.region]) {
+                regionToAreas[c.region] = new Set();
+            }
+            regionToAreas[c.region].add(c.area);
+
+            const areaKey = c.region + "_" + c.area;
+            if (!areaToWards[areaKey]) {
+                areaToWards[areaKey] = new Set();
+            }
+            areaToWards[areaKey].add(c.ward);
+        });
+
+        function filterAreas() {
+            const region = document.getElementById('regionDropdown').value;
+            const areaContainer = document.getElementById('areaContainer');
+            const areaDropdown = document.getElementById('areaDropdown');
+            const wardContainer = document.getElementById('wardContainer');
+            const wardDropdown = document.getElementById('wardDropdown');
+            const candidatesDisplay = document.getElementById('candidatesDisplay');
+            const submitBtn = document.getElementById('submitVoteBtn');
+            
+            // reset
+            areaDropdown.innerHTML = '<option value="">-- Choose an Area --</option>';
+            wardDropdown.innerHTML = '<option value="">-- Choose a Ward --</option>';
+            candidatesDisplay.style.display = 'none';
+            wardContainer.style.display = 'none';
+            submitBtn.style.display = 'none';
+            
+            if (region) {
+                areaContainer.style.display = 'block';
+                const areas = Array.from(regionToAreas[region] || []);
+                areas.forEach(area => {
+                    const opt = document.createElement('option');
+                    opt.value = area;
+                    opt.textContent = area;
+                    areaDropdown.appendChild(opt);
+                });
+            } else {
+                areaContainer.style.display = 'none';
+            }
+        }
+
+        function filterWards() {
+            const region = document.getElementById('regionDropdown').value;
+            const area = document.getElementById('areaDropdown').value;
+            const wardContainer = document.getElementById('wardContainer');
+            const wardDropdown = document.getElementById('wardDropdown');
+            const candidatesDisplay = document.getElementById('candidatesDisplay');
+            const submitBtn = document.getElementById('submitVoteBtn');
+
+            // reset
+            wardDropdown.innerHTML = '<option value="">-- Choose a Ward --</option>';
+            candidatesDisplay.style.display = 'none';
+            submitBtn.style.display = 'none';
+
+            if (region && area) {
+                wardContainer.style.display = 'block';
+                const areaKey = region + "_" + area;
+                const wards = Array.from(areaToWards[areaKey] || []);
+                wards.forEach(ward => {
+                    if (ward && ward !== "None" && ward !== "") {
+                        const opt = document.createElement('option');
+                        opt.value = ward;
+                        opt.textContent = ward;
+                        wardDropdown.appendChild(opt);
+                    }
+                });
+            } else {
+                wardContainer.style.display = 'none';
+            }
+        }
+
+        function showCandidates() {
+            const region = document.getElementById('regionDropdown').value;
+            const area = document.getElementById('areaDropdown').value;
+            const ward = document.getElementById('wardDropdown').value;
+            const candidatesDisplay = document.getElementById('candidatesDisplay');
+            const candidateDropdown = document.getElementById('candidateDropdown');
+            const submitBtn = document.getElementById('submitVoteBtn');
+            
+            candidateDropdown.innerHTML = '<option value="">-- Choose a Candidate --</option>';
+            submitBtn.style.display = 'none';
+
+            if (region && area && ward) {
+                candidatesDisplay.style.display = 'block';
+                
+                const filtered = allCandidates.filter(c => c.region === region && c.area === area && c.ward === ward);
+                filtered.forEach(c => {
+                    const opt = document.createElement('option');
+                    opt.value = c.id;
+                    opt.textContent = `${c.name} (${c.party})`;
+                    opt.style.color = 'black'; // for windows browsers
+                    candidateDropdown.appendChild(opt);
+                });
+            } else {
+                candidatesDisplay.style.display = 'none';
+            }
+        }
+
+        function enableSubmit() {
+            const candidate = document.getElementById('candidateDropdown').value;
+            const submitBtn = document.getElementById('submitVoteBtn');
+            if (candidate) {
+                submitBtn.style.display = 'block';
+            } else {
+                submitBtn.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+
+</html>

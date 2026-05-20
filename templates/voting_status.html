@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voting Status | VoteSure+ Admin</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+    <style>
+        .status-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 32px;
+            margin-top: 32px;
+        }
+
+        .status-section {
+            background: var(--card-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 24px;
+        }
+
+        .status-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 2px solid var(--glass-border);
+        }
+
+        .status-count {
+            font-size: 32px;
+            font-weight: 800;
+            padding: 8px 16px;
+            border-radius: 12px;
+        }
+
+        .voted-section .status-count {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--success);
+        }
+
+        .pending-section .status-count {
+            background: rgba(251, 191, 36, 0.2);
+            color: var(--warning);
+        }
+
+        .voter-item {
+            padding: 16px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+            margin-bottom: 12px;
+            border: 1px solid var(--glass-border);
+            transition: all 0.3s;
+        }
+
+        .voter-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+            transform: translateX(4px);
+        }
+
+        .voter-name {
+            font-weight: 700;
+            font-size: 16px;
+            margin-bottom: 4px;
+        }
+
+        .voter-details {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            border-radius: 8px;
+            color: white;
+            font-size: 14px;
+            margin-bottom: 16px;
+        }
+
+        .search-box:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 48px 24px;
+            color: var(--text-muted);
+        }
+
+        @media (max-width: 968px) {
+            .status-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="blob" style="top: -100px; right: -100px;"></div>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="brand">VoteSure+</div>
+        <ul class="sidebar-menu">
+            <li><a href="/" class="sidebar-item">🛡️ <span>Dashboard</span></a></li>
+            <li><a href="/manage_candidates" class="sidebar-item">📝 <span>Manage Candidates</span></a></li>
+            <li><a href="/view_voters" class="sidebar-item">👥 <span>View Voters</span></a></li>
+            <li><a href="/voting_status" class="sidebar-item active">📊 <span>Voting Status</span></a></li>
+            <li><a href="/results" class="sidebar-item">🏆 <span>Results</span></a></li>
+            <li><a href="http://localhost:5000" class="sidebar-item">🌐 <span>Public Site</span></a></li>
+            <li style="margin-top: auto;"><a href="/logout" class="sidebar-item">🚪 <span>Logout</span></a></li>
+        </ul>
+    </div>
+
+    <div class="main-content">
+        <header style="margin-bottom: 32px;">
+            <h1 class="title" style="text-align: left; margin-bottom: 8px;">Voting Status Monitor</h1>
+            <p style="color: var(--text-muted);">Track voter participation in real-time.</p>
+        </header>
+
+        <div class="stats-grid" style="margin-bottom: 32px;">
+            <div class="stat-card" style="border-color: rgba(16, 185, 129, 0.3);">
+                <div class="stat-header">
+                    <span class="stat-label">Voters Participated</span>
+                    <span style="color: var(--success); font-size: 12px; font-weight: 700;">COMPLETED</span>
+                </div>
+                <div class="stat-val">{{ total_voted }}</div>
+                <p style="color: var(--text-muted); font-size: 14px; margin-top: 8px;">
+                    {% set total = total_voted + total_not_voted %}
+                    {% if total > 0 %}
+                    {{ "%.1f"|format((total_voted / total * 100)) }}% turnout
+                    {% else %}
+                    0% turnout
+                    {% endif %}
+                </p>
+            </div>
+
+            <div class="stat-card" style="border-color: rgba(251, 191, 36, 0.3);">
+                <div class="stat-header">
+                    <span class="stat-label">Pending Voters</span>
+                    <span style="color: var(--warning); font-size: 12px; font-weight: 700;">WAITING</span>
+                </div>
+                <div class="stat-val">{{ total_not_voted }}</div>
+                <p style="color: var(--text-muted); font-size: 14px; margin-top: 8px;">Yet to cast their vote</p>
+            </div>
+        </div>
+
+        <div class="status-grid">
+            <!-- Voted Section -->
+            <div class="status-section voted-section">
+                <div class="status-header">
+                    <h3 style="font-size: 18px;">✅ Voted</h3>
+                    <span class="status-count">{{ total_voted }}</span>
+                </div>
+
+                <input type="text" id="searchVoted" class="search-box" placeholder="🔍 Search voted...">
+
+                <div id="votedList" style="max-height: 600px; overflow-y: auto;">
+                    {% if voted %}
+                    {% for v in voted %}
+                    <div class="voter-item">
+                        <div class="voter-name">{{ v.name }}</div>
+                        <div class="voter-details">
+                            {{ v.email }} • <code
+                                style="background: rgba(255,255,255,0.1); padding: 2px 6px; border-radius: 4px;">{{ v.voter_id }}</code>
+                        </div>
+                    </div>
+                    {% endfor %}
+                    {% else %}
+                    <div class="empty-state">
+                        <p style="font-size: 48px; margin-bottom: 16px;">📭</p>
+                        <p>No voters have cast their vote yet.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Not Voted Section -->
+            <div class="status-section pending-section">
+                <div class="status-header">
+                    <h3 style="font-size: 18px;">⏳ Pending</h3>
+                    <span class="status-count">{{ total_not_voted }}</span>
+                </div>
+
+                <input type="text" id="searchPending" class="search-box" placeholder="🔍 Search pending...">
+
+                <div id="pendingList" style="max-height: 600px; overflow-y: auto;">
+                    {% if not_voted %}
+                    {% for v in not_voted %}
+                    <div class="voter-item">
+                        <div class="voter-name">{{ v.name }}</div>
+                        <div class="voter-details">
+                            {{ v.email }} • <code
+                                style="background: rgba(255,255,255,0.1); padding: 2px 6px; border-radius: 4px;">{{ v.voter_id }}</code>
+                        </div>
+                    </div>
+                    {% endfor %}
+                    {% else %}
+                    <div class="empty-state">
+                        <p style="font-size: 48px; margin-bottom: 16px;">🎉</p>
+                        <p>All voters have participated!</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Search functionality for voted list
+        document.getElementById('searchVoted').addEventListener('keyup', function () {
+            const searchValue = this.value.toLowerCase();
+            const items = document.querySelectorAll('#votedList .voter-item');
+
+            items.forEach(item => {
+                const text = item.textContent.toLowerCase();
+                item.style.display = text.includes(searchValue) ? '' : 'none';
+            });
+        });
+
+        // Search functionality for pending list
+        document.getElementById('searchPending').addEventListener('keyup', function () {
+            const searchValue = this.value.toLowerCase();
+            const items = document.querySelectorAll('#pendingList .voter-item');
+
+            items.forEach(item => {
+                const text = item.textContent.toLowerCase();
+                item.style.display = text.includes(searchValue) ? '' : 'none';
+            });
+        });
+    </script>
+</body>
+
+</html>

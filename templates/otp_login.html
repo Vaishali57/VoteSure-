@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OTP Login - VoteSure+</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+  <style>
+    .otp-container {
+      max-width: 450px;
+      width: 100%;
+      text-align: center;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .otp-input-field {
+      text-align: center;
+      font-size: 24px;
+      letter-spacing: 5px;
+      font-weight: 700;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="decoration-circle circle-1"></div>
+  <div class="decoration-circle circle-2"></div>
+
+  <div class="main-content"
+    style="margin-left: 0; padding: 20px; display: flex; align-items: center; justify-content: center;">
+    <div class="otp-container">
+      <div class="card">
+        <span style="font-size: 50px; display: block; margin-bottom: 20px;">📲</span>
+        <h1 class="title">Login with OTP</h1>
+
+        <div id="step1">
+          <p style="color: var(--text-muted); margin-bottom: 30px;">
+            Enter your registered email address to receive a secure login code.
+          </p>
+          <div class="input-group">
+            <label class="input-label">Email Identifier</label>
+            <input type="email" id="email" placeholder="your@email.com" class="input-field">
+          </div>
+          <button class="btn-submit" onclick="sendOTP()">Send Secure Code</button>
+          <p style="margin-top: 20px; font-size: 14px;">
+            <a href="/" style="color: var(--primary-color); font-weight: 600; text-decoration: none;">← Back to Home</a>
+          </p>
+        </div>
+
+        <div id="step2" class="hidden">
+          <p style="color: var(--text-muted); margin-bottom: 30px;">
+            OTP sent! check your email (and spam folder) for the 6-digit code.
+          </p>
+          <div class="input-group">
+            <label class="input-label">Verification Code</label>
+            <input type="text" id="otp" placeholder="000000" maxlength="6" class="input-field otp-input-field">
+          </div>
+          <button class="btn-submit" onclick="verifyOTP()">Verify & Access</button>
+          <button onclick="backToEmail()"
+            style="background: none; border: none; color: var(--text-muted); font-size: 14px; margin-top: 15px; cursor: pointer;">
+            Change email address
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    async function sendOTP() {
+      const email = document.getElementById('email').value;
+      if (!email) { alert('Enter email address'); return; }
+      try {
+        const res = await fetch('/request-otp', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email })
+        });
+        const data = await res.json();
+        if (data.ok) {
+          document.getElementById('step1').classList.add('hidden');
+          document.getElementById('step2').classList.remove('hidden');
+          if (data.otp_demo) {
+            console.log("DEMO OTP:", data.otp_demo);
+          }
+        } else {
+          alert('Error: ' + (data.error || 'Unknown'));
+        }
+      } catch (err) {
+        alert('Error: ' + err.message);
+      }
+    }
+
+    async function verifyOTP() {
+      const email = document.getElementById('email').value;
+      const otp = document.getElementById('otp').value;
+      if (!otp || otp.length !== 6) { alert('Enter valid 6-digit OTP'); return; }
+      try {
+        const res = await fetch('/verify-otp-simple', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, otp })
+        });
+        const data = await res.json();
+        if (data.ok) {
+          window.location.assign('/vote');
+        } else {
+          alert('Error: ' + (data.error || 'Invalid OTP'));
+        }
+      } catch (err) {
+        alert('Error: ' + err.message);
+      }
+    }
+
+    function backToEmail() {
+      document.getElementById('step2').classList.add('hidden');
+      document.getElementById('step1').classList.remove('hidden');
+    }
+  </script>
+</body>
+
+</html>

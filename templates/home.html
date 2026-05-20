@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home | VoteSure+</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+</head>
+
+<body>
+    <div class="blob" style="top: -100px; right: -100px;"></div>
+
+    {% if current_user.is_authenticated %}
+    <div class="sidebar">
+        <div class="brand">VoteSure+</div>
+        <ul class="sidebar-menu">
+            <li><a href="/" class="sidebar-item active">🏠 <span>Home</span></a></li>
+            <li><a href="/about" class="sidebar-item">ℹ️ <span>About System</span></a></li>
+            <li><a href="/vote" class="sidebar-item">🗳️ <span>Cast Vote</span></a></li>
+            <li><a href="/profile" class="sidebar-item">👤 <span>My Profile</span></a></li>
+            <li style="margin-top: auto;"><a href="/logout" class="sidebar-item">🚪 <span>Logout</span></a></li>
+        </ul>
+    </div>
+    {% endif %}
+
+    <div class="main-content" style="display: flex; align-items: center; justify-content: center;{% if not current_user.is_authenticated %} margin-left: 0;{% endif %}">
+        {% if current_user.is_authenticated and user %}
+        <header style="margin-bottom: 48px;">
+            <h1 class="title" style="text-align: left; margin-bottom: 8px;">Voter Dashboard</h1>
+            <p style="color: var(--text-muted);">Welcome back, {{ user.name }}. Your identity is securely verified.</p>
+        </header>
+
+        {% with messages = get_flashed_messages() %}
+        {% if messages %}
+        <div
+            style="background: rgba(99, 102, 241, 0.1); border-left: 4px solid var(--primary); padding: 16px; border-radius: 12px; margin-bottom: 32px;">
+            {% for message in messages %}
+            <p style="color: var(--primary); font-weight: 600;">{{ message }}</p>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+
+        <div class="card" style="max-width: 800px; width: 100%;">
+            <div
+                style="display: flex; align-items: center; gap: 32px; margin-bottom: 40px; padding-bottom: 32px; border-bottom: 1px solid var(--glass-border);">
+                <div
+                    style="width: 80px; height: 80px; background: var(--primary); border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 40px; overflow: hidden;">
+                    {% if user.profile_image %}
+                    <img src="{{ user.profile_image }}" alt="Profile" style="width: 100%; height: 100%; object-fit: cover;">
+                    {% else %}
+                    👤
+                    {% endif %}
+                </div>
+                <div>
+                    <h2 style="font-size: 24px; font-weight: 800;">{{ user.name }}</h2>
+                    <p style="color: var(--text-muted);">{{ user.role | capitalize }} Account</p>
+                </div>
+                <div style="margin-left: auto; text-align: right;">
+                    <div
+                        style="font-size: 12px; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">
+                        Voter Status</div>
+                    <div style="color: var(--success); font-weight: 800;">ACTIVE & VERIFIED</div>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-bottom: 48px;">
+                <div>
+                    <span
+                        style="font-size: 11px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.1em;">Voter
+                        ID Number</span>
+                    <div style="font-size: 18px; font-weight: 600; margin-top: 4px;">{{ user.voter_id }}</div>
+                </div>
+                <div>
+                    <span
+                        style="font-size: 11px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.1em;">Linked
+                        Email</span>
+                    <div style="font-size: 18px; font-weight: 600; margin-top: 4px;">{{ user.email }}</div>
+                </div>
+                <div>
+                    <span
+                        style="font-size: 11px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.1em;">Mobile
+                        Number</span>
+                    <div style="font-size: 18px; font-weight: 600; margin-top: 4px;">{{ user.phone }}</div>
+                </div>
+                <div>
+                    <span
+                        style="font-size: 11px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.1em;">Encryption
+                        Node</span>
+                    <div style="font-size: 18px; font-weight: 600; margin-top: 4px;">LOCAL-SEC-01</div>
+                </div>
+            </div>
+
+            <button class="btn-submit" onclick="location.href='/vote'"
+                style="width: auto; padding: 18px 48px; display: flex; align-items: center; gap: 12px; margin: 0 auto;">
+                <span>🗳️</span> Go to Ballot Chamber
+            </button>
+        </div>
+        {% else %}
+        <div class="auth-layout"
+            style="padding: 0; display: flex; flex: 1; align-items: center; justify-content: center;">
+            <div class="card" style="max-width: 600px; text-align: center;">
+                <h1 class="title">Future of Democracy</h1>
+                <p class="subtitle" style="margin-bottom: 40px;">Secure, transparent, and decentralized voting powered
+                    by VoteSure+ Biometric Encryption.</p>
+
+                <div style="display: flex; flex-direction: column; gap: 16px;">
+                    <button class="btn-submit" onclick="location.href='/register'">Get Started / Register</button>
+                    <button class="sidebar-item"
+                        style="justify-content: center; width: 100%; border: 1px solid var(--glass-border);"
+                        onclick="location.href='/login'">Existing Voter Login</button>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</body>
+
+</html>

@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Results | VoteSure+</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+    <style>
+        .results-card {
+            background: var(--surface);
+            border-radius: 24px;
+            padding: 40px;
+            border: 1px solid var(--glass-border);
+        }
+
+        .candidate-stat {
+            margin-bottom: 32px;
+        }
+
+        .stat-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 12px;
+        }
+
+        .progress-container {
+            height: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 6px;
+            overflow: hidden;
+            border: 1px solid var(--glass-border);
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary) 0%, #a855f7 100%);
+            border-radius: 6px;
+            transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 80px 40px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="blob"
+        style="top: 20%; left: -100px; background: linear-gradient(135deg, rgba(168,85,247,0.1) 0%, rgba(99,102,241,0.1) 100%);">
+    </div>
+
+    <div class="sidebar">
+        <div class="brand">VoteSure+</div>
+        <ul class="sidebar-menu">
+            {% if current_user.role == 'admin' %}
+            <li><a href="/" class="sidebar-item">🛡️ <span>Dashboard</span></a></li>
+            <li><a href="/results" class="sidebar-item active">📊 <span>Live Results</span></a></li>
+            <li><a href="http://localhost:5000" class="sidebar-item">🌐 <span>Public Site</span></a></li>
+            {% else %}
+            <li><a href="/" class="sidebar-item">🏠 <span>Home</span></a></li>
+            <li><a href="/about" class="sidebar-item">ℹ️ <span>About System</span></a></li>
+            <li><a href="/vote" class="sidebar-item">🗳️ <span>Cast Vote</span></a></li>
+            <li><a href="/results" class="sidebar-item active">📊 <span>Live Results</span></a></li>
+            <li><a href="/profile" class="sidebar-item">👤 <span>My Profile</span></a></li>
+            {% endif %}
+            <li style="margin-top: auto;"><a href="/logout" class="sidebar-item">🚪 <span>Logout</span></a></li>
+        </ul>
+    </div>
+
+    <div class="main-content">
+        <header style="margin-bottom: 48px; display: flex; justify-content: space-between; align-items: flex-start;">
+            <div>
+                <h1 class="title" style="text-align: left; margin-bottom: 8px;">Election Metrics</h1>
+                <p style="color: var(--text-muted);">Final tally of all verified blockchain-encrypted ballots.</p>
+            </div>
+            <div
+                style="background: rgba(99, 102, 241, 0.1); padding: 12px 24px; border-radius: 16px; border: 1px solid rgba(99, 102, 241, 0.2);">
+                <span
+                    style="font-size: 12px; font-weight: 700; color: var(--primary); text-transform: uppercase;">Real-time
+                    sync</span>
+            </div>
+        </header>
+
+        <div class="results-card">
+            {% set total = 0 %}
+            {% if votes %}
+            {% for cid, count in votes.items() %}
+            {% set total = total + count %}
+            {% endfor %}
+            {% endif %}
+
+            {% if total > 0 %}
+            {% for c in candidates %}
+            {% set count = votes.get(c.id, 0) %}
+            {% set percent = (count / total * 100) %}
+            <div class="candidate-stat">
+                <div class="stat-info">
+                    <div style="display: flex; align-items: center; gap: 16px;">
+                        <span style="font-size: 32px;">{{ c.symbol }}</span>
+                        <div>
+                            <div style="font-weight: 700; font-size: 18px;">{{ c.name }}</div>
+                            <div style="font-size: 13px; color: var(--text-muted);">{{ c.label }}</div>
+                        </div>
+                    </div>
+                    <div style="text-align: right;">
+                        <div style="font-size: 24px; font-weight: 800; color: white;">{{ count }} <span
+                                style="font-size: 14px; font-weight: 500; color: var(--text-muted);">Votes</span></div>
+                        <div style="color: var(--primary); font-weight: 700;">{{ percent | round(1) }}%</div>
+                    </div>
+                </div>
+                <div class="progress-container">
+                    <div class="progress-bar" style="width: {{ percent }}%;"></div>
+                </div>
+            </div>
+            {% endfor %}
+
+            <div
+                style="margin-top: 48px; padding-top: 32px; border-top: 1px solid var(--glass-border); display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <div
+                        style="font-size: 14px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.1em;">
+                        Total Certified Ballots</div>
+                    <div style="font-size: 32px; font-weight: 800; color: white;">{{ total }}</div>
+                </div>
+                <button class="btn-submit" style="width: auto; padding: 12px 32px;" onclick="window.print()">Download
+                    Audit Report</button>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <div style="font-size: 64px; margin-bottom: 24px;">🗳️</div>
+                <h2 style="margin-bottom: 12px;">Waiting for Ballots</h2>
+                <p style="color: var(--text-muted); max-width: 400px; margin: 0 auto;">No data available yet. The system
+                    will automatically update as soon as the first verified vote is recorded.</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <center style="margin-top: 40px;">
+            <a href="/"
+                style="color: var(--text-muted); text-decoration: none; font-weight: 600; font-size: 14px; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                <span>←</span> Back to System Overview
+            </a>
+        </center>
+    </div>
+</body>
+
+</html>

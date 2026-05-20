@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Vote - VoteSure+</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+<!-- NAVBAR -->
+<header class="navbar">
+    <div class="logo">Vote<span>Sure+</span></div>
+    <nav>
+        <a href="/">Home</a>
+        
+        
+        <a href="/logout">Logout</a>
+        
+    </nav>
+</header>
+
+<!-- VOTE FORM -->
+<section class="hero">
+    <div class="hero-content">
+        <h1>Cast Your Vote</h1>
+        
+        
+        <ul>
+        
+            <li>Registration successful! Please login.</li>
+        
+        </ul>
+        
+        
+        <form method="POST">
+            <div class="candidate-list">
+            
+            <label class="candidate-option">
+                <input type="radio" name="candidate" value="A" required>
+                <div class="candidate-symbol">🍍</div>
+                <div class="candidate-info">
+                    <div class="candidate-name">Candidate A</div>
+                    <div class="candidate-label">Pineapple</div>
+                </div>
+            </label>
+            
+            <label class="candidate-option">
+                <input type="radio" name="candidate" value="B" required>
+                <div class="candidate-symbol">🎃</div>
+                <div class="candidate-info">
+                    <div class="candidate-name">Candidate B</div>
+                    <div class="candidate-label">Pumpkin</div>
+                </div>
+            </label>
+            
+            <label class="candidate-option">
+                <input type="radio" name="candidate" value="C" required>
+                <div class="candidate-symbol">🖥️</div>
+                <div class="candidate-info">
+                    <div class="candidate-name">Candidate C</div>
+                    <div class="candidate-label">Machine</div>
+                </div>
+            </label>
+            
+            </div>
+            <button type="submit" class="btn primary">Vote</button>
+        </form>
+    </div>
+</section>
+
+</body>
+</html>

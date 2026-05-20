@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Secure Login - VoteSure+</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+  <style>
+    .login-card {
+      max-width: 450px;
+      width: 100%;
+      text-align: center;
+    }
+
+    .step-indicator {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 25px;
+    }
+
+    .step-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #e0e0e0;
+      transition: all 0.3s ease;
+    }
+
+    .step-dot.active {
+      width: 24px;
+      border-radius: 4px;
+      background: var(--primary-color);
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .otp-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(30, 112, 209, 0.1);
+      color: var(--primary-color);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 20px;
+      text-transform: uppercase;
+    }
+
+    #demoOtpAlert {
+      background-color: #fffbeb;
+      border: 1px solid #fef3c7;
+      color: #92400e;
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      text-align: left;
+      font-size: 14px;
+    }
+
+    .otp-input-field {
+      width: 200px !important;
+      height: 60px !important;
+      font-size: 32px !important;
+      text-align: center !important;
+      letter-spacing: 5px !important;
+      font-weight: 700 !important;
+      border-radius: 12px !important;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="decoration-circle circle-1"></div>
+  <div class="decoration-circle circle-2"></div>
+
+  <div class="main-content"
+    style="margin-left: 0; padding: 20px; display: flex; align-items: center; justify-content: center;">
+    <div class="login-card">
+      <div class="card">
+        <div class="step-indicator">
+          <div id="dot1" class="step-dot active"></div>
+          <div id="dot2" class="step-dot"></div>
+        </div>
+
+        <div id="step1">
+          <div class="otp-badge">2-Factor Authentication</div>
+          <h1 class="title">Welcome back</h1>
+          <p style="color: var(--text-muted); margin-bottom: 30px;">Log in securely via email verification</p>
+
+          <div class="input-group">
+            <label class="input-label">Email Identifier</label>
+            <input type="email" id="email" placeholder="name@company.com" required class="input-field">
+          </div>
+
+          <button class="btn-submit" onclick="sendOTP()">Send Secure Code</button>
+
+          <p style="margin-top: 20px; font-size: 14px;">
+            <a href="/login" style="color: var(--primary-color); text-decoration: none; font-weight: 600;">Use password
+              instead</a>
+          </p>
+        </div>
+
+        <div id="step2" class="hidden">
+          <div class="otp-badge" style="background: rgba(76, 175, 80, 0.1); color: #4caf50;">Code Sent</div>
+          <h1 class="title">Verify it's you</h1>
+          <p style="color: var(--text-muted); margin-bottom: 20px;">Enter the code we sent to your inbox</p>
+
+          <div id="demoOtpAlert" class="hidden">
+            <strong>⚠️ Demo Mode Error</strong><br>
+            Email failed to send. Use this code to continue: <code id="demoCode"
+              style="font-weight: bold; background: #fff; padding: 2px 6px; border-radius: 4px;"></code>
+          </div>
+
+          <div style="margin-bottom: 30px;">
+            <input type="text" id="otp" placeholder="000000" maxlength="6" class="input-field otp-input-field">
+          </div>
+
+          <button class="btn-submit" onclick="verifyOTP()">Verify & Access</button>
+
+          <button onclick="backToEmail()"
+            style="width: 100%; margin-top: 15px; background: none; border: none; color: var(--text-muted); font-weight: 500; cursor: pointer; font-size: 14px;">
+            Change email address
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    async function sendOTP() {
+      const email = document.getElementById('email').value;
+      if (!email) { alert('Please enter your email address'); return; }
+
+      const btn = event.target;
+      btn.disabled = true;
+      btn.innerText = 'Sending...';
+
+      try {
+        const res = await fetch('/request-otp', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email })
+        });
+        const data = await res.json();
+
+        if (data.ok) {
+          document.getElementById('step1').classList.add('hidden');
+          document.getElementById('step2').classList.remove('hidden');
+          document.getElementById('dot1').classList.remove('active');
+          document.getElementById('dot2').classList.add('active');
+
+          if (data.otp_demo) {
+            document.getElementById('demoOtpAlert').classList.remove('hidden');
+            document.getElementById('demoCode').innerText = data.otp_demo;
+          }
+        } else {
+          alert('Error: ' + (data.error || 'User not found'));
+          btn.disabled = false;
+          btn.innerText = 'Send Secure Code';
+        }
+      } catch (err) {
+        alert('Network error. Please try again.');
+        btn.disabled = false;
+        btn.innerText = 'Send Secure Code';
+      }
+    }
+
+    async function verifyOTP() {
+      const email = document.getElementById('email').value;
+      const otp = document.getElementById('otp').value;
+      if (!otp || otp.length !== 6) { alert('Please enter the 6-digit code'); return; }
+
+      try {
+        const res = await fetch('/verify-otp-simple', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, otp })
+        });
+        const data = await res.json();
+        if (data.ok) {
+          window.location.assign(data.redirect || '/vote');
+        } else {
+          alert('Invalid or expired code. Please try again.');
+        }
+      } catch (err) {
+        alert('Error verifying code. Please try again.');
+      }
+    }
+
+    function backToEmail() {
+      document.getElementById('step2').classList.add('hidden');
+      document.getElementById('step1').classList.remove('hidden');
+      document.getElementById('dot2').classList.remove('active');
+      document.getElementById('dot1').classList.add('active');
+      document.getElementById('demoOtpAlert').classList.add('hidden');
+    }
+  </script>
+</body>
+
+</html>

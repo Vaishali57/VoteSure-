@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Setup Face ID - VoteSure+</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/webcamjs/1.0.26/webcam.min.js"></script>
+  <style>
+    .capture-container {
+      max-width: 600px;
+      width: 100%;
+      text-align: center;
+    }
+
+    #my_camera {
+      width: 320px !important;
+      height: 240px !important;
+      margin: 0 auto 30px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 4px solid var(--border-color);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+  </style>
+</head>
+
+<body>
+  <div class="decoration-circle circle-1"></div>
+  <div class="decoration-circle circle-2"></div>
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="brand">VoteSure+</div>
+    <ul class="sidebar-menu">
+      <li><a class="sidebar-item active">📸 <span>Face ID Setup</span></a></li>
+    </ul>
+  </div>
+
+  <div class="main-content">
+    <div class="capture-container">
+      <div class="card">
+        <h1 class="title">Setup Face ID</h1>
+        <p style="color: var(--text-muted); margin-bottom: 30px;">
+          Registration almost complete! Capture your face for future identity verification.
+        </p>
+
+        <div id="my_camera"></div>
+
+        <form action="/complete_registration" method="POST" id="regForm">
+          <input type="hidden" name="email" value="{{ email }}">
+          <input type="hidden" name="face_image" id="face_image">
+
+          <button type="button" onClick="take_snapshot()" class="btn-submit" style="margin-bottom: 15px;">Capture &
+            Finish</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script language="JavaScript">
+    Webcam.set({
+      width: 320,
+      height: 240,
+      image_format: 'jpeg',
+      jpeg_quality: 90
+    });
+    Webcam.attach('#my_camera');
+
+    function take_snapshot() {
+      Webcam.snap(function (data_uri) {
+        document.getElementById('face_image').value = data_uri;
+        document.getElementById('regForm').submit();
+      });
+    }
+  </script>
+</body>
+
+</html>

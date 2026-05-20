@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload Face Images | Admin</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+    <style>
+        .upload-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .voter-card {
+            background: var(--surface);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .voter-info {
+            flex: 1;
+        }
+
+        .voter-info h3 {
+            margin: 0 0 8px 0;
+            color: var(--text-main);
+        }
+
+        .voter-info p {
+            margin: 4px 0;
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        .face-preview {
+            width: 120px;
+            height: 120px;
+            border-radius: 12px;
+            object-fit: cover;
+            border: 2px solid var(--border-color);
+        }
+
+        .no-image {
+            width: 120px;
+            height: 120px;
+            border-radius: 12px;
+            background: var(--glass-bg);
+            border: 2px dashed var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+        }
+
+        .upload-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .upload-btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-verified {
+            background: rgba(34, 197, 94, 0.1);
+            color: #22c55e;
+        }
+
+        .status-pending {
+            background: rgba(251, 146, 60, 0.1);
+            color: #fb923c;
+        }
+
+        .file-input-wrapper {
+            position: relative;
+            display: inline-block;
+        }
+
+        .file-input-wrapper input[type="file"] {
+            position: absolute;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="sidebar">
+        <div class="brand">Admin Panel</div>
+        <ul class="sidebar-menu">
+            <li><a href="/" class="sidebar-item">📊 <span>Dashboard</span></a></li>
+            <li><a href="/results" class="sidebar-item">📈 <span>Results</span></a></li>
+            <li><a href="/manage_candidates" class="sidebar-item">👥 <span>Candidates</span></a></li>
+            <li><a href="/view_voters" class="sidebar-item">🗳️ <span>Voters</span></a></li>
+            <li><a href="/voting_status" class="sidebar-item">✅ <span>Voting Status</span></a></li>
+            <li><a href="/upload_faces" class="sidebar-item active">📸 <span>Upload Faces</span></a></li>
+            <li style="margin-top: auto;"><a href="/logout" class="sidebar-item">🚪 <span>Logout</span></a></li>
+        </ul>
+    </div>
+
+    <div class="main-content">
+        <header style="margin-bottom: 32px;">
+            <h1 class="title">Upload Voter Face Images</h1>
+            <p style="color: var(--text-muted);">Upload face images for registered voters to enable face verification
+                before voting.</p>
+        </header>
+
+        {% with messages = get_flashed_messages() %}
+        {% if messages %}
+        <div
+            style="background: rgba(34, 197, 94, 0.1); border-left: 4px solid #22c55e; padding: 16px; border-radius: 12px; margin-bottom: 24px;">
+            {% for message in messages %}
+            <p style="color: #22c55e; font-weight: 600; margin: 0;">{{ message }}</p>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+
+        <div class="upload-container">
+            {% for voter in voters %}
+            <div class="voter-card">
+                <div>
+                    {% if voter.has_face %}
+                    <img src="data:image/jpeg;base64,{{ voter.face_preview }}" class="face-preview" alt="Face">
+                    {% else %}
+                    <div class="no-image">👤</div>
+                    {% endif %}
+                </div>
+
+                <div class="voter-info">
+                    <h3>{{ voter.name }}</h3>
+                    <p><strong>Aadhar Number:</strong> {{ voter.voter_id }}</p>
+                    <p><strong>Email:</strong> {{ voter.email }}</p>
+                    <p>
+                        {% if voter.has_face %}
+                        <span class="status-badge status-verified">✓ Face Uploaded</span>
+                        {% else %}
+                        <span class="status-badge status-pending">⚠ No Face Image</span>
+                        {% endif %}
+                    </p>
+                </div>
+
+                <div>
+                    <form action="/upload_face" method="POST" enctype="multipart/form-data" style="margin: 0;">
+                        <input type="hidden" name="voter_email" value="{{ voter.email }}">
+                        <div class="file-input-wrapper">
+                            <button type="button" class="upload-btn" onclick="this.nextElementSibling.click()">
+                                {% if voter.has_face %}
+                                Replace Image
+                                {% else %}
+                                Upload Image
+                                {% endif %}
+                            </button>
+                            <input type="file" name="face_image" accept="image/*" onchange="this.form.submit()"
+                                required>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            {% endfor %}
+
+            {% if not voters %}
+            <div class="card" style="text-align: center; padding: 48px;">
+                <p style="color: var(--text-muted); font-size: 18px;">No registered voters found.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+</body>
+
+</html>

@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>View Voters | VoteSure+ Admin</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+    <style>
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 24px;
+        }
+
+        .data-table th {
+            background: rgba(99, 102, 241, 0.1);
+            padding: 16px;
+            text-align: left;
+            font-weight: 700;
+            border-bottom: 2px solid var(--primary);
+            color: var(--primary);
+        }
+
+        .data-table td {
+            padding: 16px;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .data-table tr:hover {
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .status-voted {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--success);
+            border: 1px solid var(--success);
+        }
+
+        .status-pending {
+            background: rgba(251, 191, 36, 0.2);
+            color: var(--warning);
+            border: 1px solid var(--warning);
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            border-radius: 8px;
+            color: white;
+            font-size: 14px;
+            margin-bottom: 24px;
+        }
+
+        .search-box:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="blob" style="top: -100px; right: -100px;"></div>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="brand">VoteSure+</div>
+        <ul class="sidebar-menu">
+            <li><a href="/" class="sidebar-item">🛡️ <span>Dashboard</span></a></li>
+            <li><a href="/manage_candidates" class="sidebar-item">📝 <span>Manage Candidates</span></a></li>
+            <li><a href="/view_voters" class="sidebar-item active">👥 <span>View Voters</span></a></li>
+            <li><a href="/voting_status" class="sidebar-item">📊 <span>Voting Status</span></a></li>
+            <li><a href="/results" class="sidebar-item">🏆 <span>Results</span></a></li>
+            <li><a href="http://localhost:5000" class="sidebar-item">🌐 <span>Public Site</span></a></li>
+            <li style="margin-top: auto;"><a href="/logout" class="sidebar-item">🚪 <span>Logout</span></a></li>
+        </ul>
+    </div>
+
+    <div class="main-content">
+        <header style="margin-bottom: 32px;">
+            <h1 class="title" style="text-align: left; margin-bottom: 8px;">Registered Voters</h1>
+            <p style="color: var(--text-muted);">View all registered voters and their details.</p>
+        </header>
+
+        <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                <h3 style="font-size: 18px;">Total Voters: {{ voters|length }}</h3>
+            </div>
+
+            <input type="text" id="searchBox" class="search-box"
+                placeholder="🔍 Search by name, email, phone, or Aadhar Number...">
+
+            {% if voters %}
+            <table class="data-table" id="votersTable">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Aadhar Number</th>
+                        <th>Voted Time</th>
+                        <th>Location (Lat, Long)</th>
+                        <th style="text-align: center;">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for v in voters %}
+                    <tr>
+                        <td><strong>{{ v.name }}</strong></td>
+                        <td>{{ v.email }}</td>
+                        <td>{{ v.phone }}</td>
+                        <td><code
+                                style="background: rgba(255,255,255,0.1); padding: 4px 8px; border-radius: 4px;">{{ v.voter_id }}</code>
+                        </td>
+                        <td style="font-size: 12px; color: var(--text-muted);">{{ v.voted_time }}</td>
+                        <td style="font-size: 12px; color: var(--text-muted);">
+                            {% if v.voted_location != 'N/A' %}
+                            <a href="https://maps.google.com/?q={{ v.voted_location }}" target="_blank" style="color: var(--primary);">View Map</a>
+                            <br><small>{{ v.voted_location }}</small>
+                            {% else %}
+                            N/A
+                            {% endif %}
+                        </td>
+                        <td style="text-align: center;">
+                            {% if v.voted %}
+                            <span class="status-badge status-voted">✓ Voted</span>
+                            {% else %}
+                            <span class="status-badge status-pending">⏳ Pending</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p style="color: var(--text-muted); text-align: center; padding: 48px;">No voters registered yet.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <script>
+        // Simple search functionality
+        document.getElementById('searchBox').addEventListener('keyup', function () {
+            const searchValue = this.value.toLowerCase();
+            const table = document.getElementById('votersTable');
+            const rows = table.getElementsByTagName('tr');
+
+            for (let i = 1; i < rows.length; i++) {
+                const row = rows[i];
+                const text = row.textContent.toLowerCase();
+
+                if (text.includes(searchValue)) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            }
+        });
+    </script>
+</body>
+
+</html>

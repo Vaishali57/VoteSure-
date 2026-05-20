@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Election Results | VoteSure+ Admin</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+    <style>
+        .results-card {
+            background: var(--card-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 24px;
+            transition: all 0.3s;
+        }
+
+        .results-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+        }
+
+        .candidate-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        .candidate-info {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .candidate-symbol {
+            font-size: 48px;
+        }
+
+        .candidate-name {
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .candidate-label {
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+
+        .vote-count {
+            font-size: 36px;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 24px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            overflow: hidden;
+            margin-top: 16px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--primary-hover));
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 12px;
+        }
+
+        .percentage-text {
+            font-weight: 700;
+            font-size: 14px;
+            color: #000;
+        }
+
+        .winner-badge {
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            color: #000;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 800;
+            font-size: 14px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .rank-badge {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(99, 102, 241, 0.2);
+            border: 2px solid var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 18px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="blob" style="top: -100px; right: -100px;"></div>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="brand">VoteSure+</div>
+        <ul class="sidebar-menu">
+            <li><a href="/" class="sidebar-item">🛡️ <span>Dashboard</span></a></li>
+            <li><a href="/manage_candidates" class="sidebar-item">📝 <span>Manage Candidates</span></a></li>
+            <li><a href="/view_voters" class="sidebar-item">👥 <span>View Voters</span></a></li>
+            <li><a href="/voting_status" class="sidebar-item">📊 <span>Voting Status</span></a></li>
+            <li><a href="/results" class="sidebar-item active">🏆 <span>Results</span></a></li>
+            <li><a href="http://localhost:5000" class="sidebar-item">🌐 <span>Public Site</span></a></li>
+            <li style="margin-top: auto;"><a href="/logout" class="sidebar-item">🚪 <span>Logout</span></a></li>
+        </ul>
+    </div>
+
+    <div class="main-content">
+        <header style="margin-bottom: 32px;">
+            <h1 class="title" style="text-align: left; margin-bottom: 8px;">Election Results</h1>
+            <p style="color: var(--text-muted);">Live vote tallies and candidate performance.</p>
+        </header>
+
+
+
+        {% if total_votes > 0 %}
+        {% for r in results %}
+        <div class="results-card">
+            <div class="candidate-header">
+                <div class="candidate-info">
+                    <div class="rank-badge">#{{ loop.index }}</div>
+                    <img src="{{ url_for('static', filename=r.photo) }}" alt="Candidate" width="48" height="48" style="object-fit: cover; border-radius: 50%; border: 1px solid var(--glass-border);">
+                    <div>
+                        <div class="candidate-name">{{ r.name }}</div>
+                        <div style="display: flex; align-items: center; gap: 6px;">
+                            {% if 'images/' in r.symbol %}
+                            <img src="{{ url_for('static', filename=r.symbol) }}" alt="Logo" width="18" height="18" style="object-fit: contain;">
+                            {% endif %}
+                            <div class="candidate-label">{{ r.label }} ({{ r.constituency }} - {{ r.area }} - {{ r.ward }})</div>
+                        </div>
+                    </div>
+                </div>
+                <div style="text-align: right;">
+
+                    <div class="vote-count">{{ r.votes }} votes</div>
+                </div>
+            </div>
+
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: {{ r.percentage }}%;">
+                    {% if r.percentage > 10 %}
+                    <span class="percentage-text">{{ r.percentage }}%</span>
+                    {% endif %}
+                </div>
+            </div>
+            {% if r.percentage <= 10 %} <div style="text-align: right; margin-top: 8px;">
+                <span style="color: var(--text-muted); font-size: 14px; font-weight: 700;">{{ r.percentage }}%</span>
+        </div>
+        {% endif %}
+    </div>
+    {% endfor %}
+    {% else %}
+    <div class="card" style="text-align: center; padding: 64px 32px;">
+        <p style="font-size: 64px; margin-bottom: 16px;">🗳️</p>
+        <h3 style="margin-bottom: 8px;">No Votes Yet</h3>
+        <p style="color: var(--text-muted);">Results will appear here once voting begins.</p>
+    </div>
+    {% endif %}
+    </div>
+</body>
+
+</html>

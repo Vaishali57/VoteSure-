@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Register - VoteSure+</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+<!-- NAVBAR -->
+<header class="navbar">
+    <div class="logo">Vote<span>Sure+</span></div>
+    <nav>
+        <a href="/">Home</a>
+        <a href="/login">Login</a>
+    </nav>
+</header>
+
+<!-- REGISTER FORM -->
+<section class="hero register-hero">
+    <div class="hero-content">
+        <div class="form-box">
+        <h1>Register</h1>
+        
+        
+        
+        <form method="POST">
+            <input type="text" name="name" placeholder="Full name" required>
+            <input type="email" name="email" placeholder="Email address" required>
+            <input type="tel" name="phone" placeholder="Phone number" required>
+            <input type="text" name="voter_id" placeholder="Voter ID / Aadhaar" required>
+            <input type="password" name="password" placeholder="Password" required>
+            <input type="password" name="confirm_password" placeholder="Confirm password" required>
+            <button type="submit" class="btn primary">Register</button>
+        </form>
+        </div>
+    </div>
+</section>
+
+</body>
+</html>

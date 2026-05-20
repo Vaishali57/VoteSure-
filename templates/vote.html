@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cast Ballot | VoteSure+</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+    <style>
+        .candidates-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 24px;
+            margin: 40px 0;
+        }
+
+        .candidate-card {
+            background: var(--surface);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 32px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .candidate-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.05);
+        }
+
+        .candidate-card.selected {
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.1);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.2);
+        }
+
+        .candidate-card.selected::after {
+            content: '✓';
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            width: 24px;
+            height: 24px;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .card-symbol {
+            font-size: 48px;
+            margin-bottom: 16px;
+            display: block;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="sidebar">
+        <div class="brand">VoteSure+</div>
+        <ul class="sidebar-menu">
+            <li><a href="/" class="sidebar-item">🏠 <span>Home</span></a></li>
+            <li><a href="/about" class="sidebar-item">ℹ️ <span>About System</span></a></li>
+            <li><a href="/vote" class="sidebar-item active">🗳️ <span>Cast Vote</span></a></li>
+            <li><a href="/profile" class="sidebar-item">👤 <span>My Profile</span></a></li>
+            <li style="margin-top: auto;"><a href="/logout" class="sidebar-item">🚪 <span>Logout</span></a></li>
+        </ul>
+    </div>
+
+    <div class="main-content" style="display: flex; align-items: center; justify-content: center;">
+        <header style="margin-bottom: 48px;">
+            <h1 class="title" style="text-align: left; margin-bottom: 8px;">Cast Your Ballot</h1>
+            <p style="color: var(--text-muted);">Please select a candidate. This action is encrypted and irreversible.
+            </p>
+        </header>
+
+        {% with messages = get_flashed_messages() %}
+        {% if messages %}
+        <div
+            style="background: rgba(244, 63, 94, 0.1); border-left: 4px solid var(--error); padding: 16px; border-radius: 12px; margin-bottom: 32px;">
+            {% for message in messages %}
+            <p style="color: var(--error); font-weight: 600;">{{ message }}</p>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+
+        <form action="/vote" method="POST" id="voteForm">
+            <div style="margin-top: 30px; margin-bottom: 20px;">
+                <label for="regionDropdown" style="color: var(--text-muted); font-weight: bold; margin-bottom: 8px; display: block;">Select Region</label>
+                <select id="regionDropdown" onchange="filterAreas()" style="width: 100%; max-width: 400px; padding: 12px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--surface); color: var(--text-main); font-size: 16px;">
+                    <option value="">-- Choose a Region --</option>
+                    <option value="Kodagu">Kodagu</option>
+                    <option value="Bangalore">Bangalore</option>
+                    <option value="Uttara Karnataka">Uttara Karnataka</option>
+                    <option value="Mangalore">Mangalore</option>
+                </select>
+            </div>
+
+            <div id="areaContainer" style="display: none; margin-bottom: 30px;">
+                <label for="areaDropdown" style="color: var(--text-muted); font-weight: bold; margin-bottom: 8px; display: block;">Select Area</label>
+                <select id="areaDropdown" onchange="filterWards()" style="width: 100%; max-width: 400px; padding: 12px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--surface); color: var(--text-main); font-size: 16px;">
+                    <option value="">-- Choose an Area --</option>
+                </select>
+            </div>
+
+            <div id="wardContainer" style="display: none; margin-bottom: 30px;">
+                <label for="wardDropdown" style="color: var(--text-muted); font-weight: bold; margin-bottom: 8px; display: block;">Select Ward</label>
+                <select id="wardDropdown" onchange="showCandidates()" style="width: 100%; max-width: 400px; padding: 12px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--surface); color: var(--text-main); font-size: 16px;">
+                    <option value="">-- Choose a Ward --</option>
+                </select>
+            </div>
+
+            <div class="candidates-grid" id="candidatesDisplay" style="display: none;">
+                {% for candidate in candidates %}
+                <div class="candidate-card" data-region="{{ candidate.constituency }}" data-area="{{ candidate.area }}" data-ward="{{ candidate.ward }}" onclick="selectCandidate('{{ candidate.id }}')"
+                    id="card-{{ candidate.id }}">
+                    <input type="radio" name="candidate" value="{{ candidate.id }}" id="radio-{{ candidate.id }}" style="display: none;" required>
+                    <div style="position: relative; margin-bottom: 16px;">
+                        <img src="{{ url_for('static', filename=candidate.photo) }}" alt="Candidate" width="120" height="120" style="margin: 0 auto; display: block; object-fit: cover; border-radius: 50%; border: 2px solid var(--glass-border);">
+                        {% if 'images/' in candidate.symbol %}
+                        <img src="{{ url_for('static', filename=candidate.symbol) }}" alt="Party Logo" width="32" height="32" style="position: absolute; bottom: 0; right: 20%; background: var(--surface); border-radius: 50%; padding: 4px; border: 1px solid var(--glass-border);">
+                        {% endif %}
+                    </div>
+                    <h4 style="font-size: 18px; font-weight: 700;">{{ candidate.name }}</h4>
+                    <p style="font-size: 13px; color: var(--text-muted); margin-top: 4px;">{{ candidate.label }}</p>
+                </div>
+                {% endfor %}
+            </div>
+
+            <input type="hidden" name="location" id="location_input">
+            <center>
+                <button type="submit" id="submitVoteBtn" class="btn-submit" style="max-width: 400px; padding: 20px; display: none;">
+                    <span style="font-size: 18px;">🔒 Confirm & Encrypt Ballot</span>
+                </button>
+            </center>
+        </form>
+    </div>
+
+    <script>
+        const allCandidates = [
+            {% for c in candidates %}
+            {
+                id: "{{ c.id }}",
+                region: "{{ c.constituency }}",
+                area: "{{ c.area }}",
+                ward: "{{ c.ward }}"
+            }{% if not loop.last %},{% endif %}
+            {% endfor %}
+        ];
+
+        const regionToAreas = {};
+        const areaToWards = {};
+        allCandidates.forEach(c => {
+            if (!regionToAreas[c.region]) {
+                regionToAreas[c.region] = new Set();
+            }
+            regionToAreas[c.region].add(c.area);
+
+            const areaKey = c.region + "_" + c.area;
+            if (!areaToWards[areaKey]) {
+                areaToWards[areaKey] = new Set();
+            }
+            areaToWards[areaKey].add(c.ward);
+        });
+
+        function filterAreas() {
+            const region = document.getElementById('regionDropdown').value;
+            const areaContainer = document.getElementById('areaContainer');
+            const areaDropdown = document.getElementById('areaDropdown');
+            const wardContainer = document.getElementById('wardContainer');
+            const wardDropdown = document.getElementById('wardDropdown');
+            const candidatesDisplay = document.getElementById('candidatesDisplay');
+            const submitBtn = document.getElementById('submitVoteBtn');
+            
+            // reset
+            areaDropdown.innerHTML = '<option value="">-- Choose an Area --</option>';
+            wardDropdown.innerHTML = '<option value="">-- Choose a Ward --</option>';
+            candidatesDisplay.style.display = 'none';
+            wardContainer.style.display = 'none';
+            submitBtn.style.display = 'none';
+            
+            // clear selection
+            document.querySelectorAll('.candidate-card').forEach(card => card.classList.remove('selected'));
+            document.querySelectorAll('input[name="candidate"]').forEach(radio => radio.checked = false);
+
+            if (region) {
+                areaContainer.style.display = 'block';
+                const areas = Array.from(regionToAreas[region] || []);
+                areas.forEach(area => {
+                    const opt = document.createElement('option');
+                    opt.value = area;
+                    opt.textContent = area;
+                    areaDropdown.appendChild(opt);
+                });
+            } else {
+                areaContainer.style.display = 'none';
+            }
+        }
+
+        function filterWards() {
+            const region = document.getElementById('regionDropdown').value;
+            const area = document.getElementById('areaDropdown').value;
+            const wardContainer = document.getElementById('wardContainer');
+            const wardDropdown = document.getElementById('wardDropdown');
+            const candidatesDisplay = document.getElementById('candidatesDisplay');
+            const submitBtn = document.getElementById('submitVoteBtn');
+
+            // reset
+            wardDropdown.innerHTML = '<option value="">-- Choose a Ward --</option>';
+            candidatesDisplay.style.display = 'none';
+            submitBtn.style.display = 'none';
+
+            // clear selection
+            document.querySelectorAll('.candidate-card').forEach(card => card.classList.remove('selected'));
+            document.querySelectorAll('input[name="candidate"]').forEach(radio => radio.checked = false);
+
+            if (region && area) {
+                wardContainer.style.display = 'block';
+                const areaKey = region + "_" + area;
+                const wards = Array.from(areaToWards[areaKey] || []);
+                wards.forEach(ward => {
+                    if (ward && ward !== "None" && ward !== "") {
+                        const opt = document.createElement('option');
+                        opt.value = ward;
+                        opt.textContent = ward;
+                        wardDropdown.appendChild(opt);
+                    }
+                });
+            } else {
+                wardContainer.style.display = 'none';
+            }
+        }
+
+        function showCandidates() {
+            const region = document.getElementById('regionDropdown').value;
+            const area = document.getElementById('areaDropdown').value;
+            const ward = document.getElementById('wardDropdown').value;
+            const candidatesDisplay = document.getElementById('candidatesDisplay');
+            const submitBtn = document.getElementById('submitVoteBtn');
+            const cards = document.querySelectorAll('.candidate-card');
+            
+            submitBtn.style.display = 'block';
+            
+            // clear selection
+            document.querySelectorAll('.candidate-card').forEach(card => card.classList.remove('selected'));
+            document.querySelectorAll('input[name="candidate"]').forEach(radio => radio.checked = false);
+
+            if (region && area && ward) {
+                candidatesDisplay.style.display = 'grid'; // changed to grid
+                
+                cards.forEach(card => {
+                    if (card.dataset.region === region && card.dataset.area === area && card.dataset.ward === ward) {
+                        card.style.display = 'block';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+            } else {
+                candidatesDisplay.style.display = 'none';
+                submitBtn.style.display = 'none';
+            }
+        }
+
+        function selectCandidate(id) {
+            document.querySelectorAll('.candidate-card').forEach(card => card.classList.remove('selected'));
+            document.getElementById('card-' + id).classList.add('selected');
+            document.getElementById('radio-' + id).checked = true;
+        }
+
+        document.getElementById('voteForm').onsubmit = function () {
+            const selected = document.querySelector('input[name="candidate"]:checked');
+            if (!selected) {
+                alert('Please select a candidate first.');
+                return false;
+            }
+            return confirm('Secure Transaction Warning:\n\nAre you sure you want to cast your vote for this candidate? This action will be permanent and cannot be reversed.');
+        };
+
+        // Fetch Location
+        const locInput = document.getElementById('location_input');
+        locInput.value = "Location Gathering..."; // Initial state
+
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(function(position) {
+                const lat = position.coords.latitude;
+                const lon = position.coords.longitude;
+                locInput.value = lat + ", " + lon;
+            }, function(error) {
+                console.log("Geolocation error: ", error);
+                if (error.code === error.PERMISSION_DENIED) {
+                    locInput.value = "Permission Denied";
+                } else {
+                    locInput.value = "Location Error: " + error.message;
+                }
+            }, { timeout: 10000 });
+        } else {
+            locInput.value = "Geolocation Not Supported";
+        }
+    </script>
+</body>
+
+</html>

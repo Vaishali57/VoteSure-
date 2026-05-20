@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registration | VoteSure+</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/webcamjs/1.0.26/webcam.min.js"></script>
+</head>
+
+<body class="auth-layout">
+    <div class="blob" style="top: -5%; left: 10%;"></div>
+
+    <div class="container" style="max-width: 550px;">
+        <div class="card">
+            <h1 class="title">Join VoteSure+</h1>
+            <p class="subtitle">Complete your identity registration to participate in the upcoming election.</p>
+
+            {% with messages = get_flashed_messages() %}
+            {% if messages %}
+            <div
+                style="background: rgba(244, 63, 94, 0.1); border-left: 4px solid var(--error); padding: 12px 16px; border-radius: 8px; margin-bottom: 24px;">
+                {% for message in messages %}
+                <p style="color: var(--error); font-size: 14px; font-weight: 500;">{{ message }}</p>
+                {% endfor %}
+            </div>
+            {% endif %}
+            {% endwith %}
+
+            <form action="/register" method="POST" enctype="multipart/form-data">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div class="form-group">
+                        <label class="form-label">Full Name</label>
+                        <input type="text" name="name" class="form-input" placeholder="John Doe" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Aadhar Number</label>
+                        <input type="text" name="voter_id" class="form-input" placeholder="5478 5658 5412 4785" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Email Address</label>
+                    <input type="email" name="email" class="form-input" placeholder="john@example.com" required>
+                </div>
+
+                <div class="form-group" style="grid-column: span 2;">
+                    <label class="form-label">Profile Image (Capture via WebCam)</label>
+                    <div id="my_camera" style="width: 320px; height: 240px; margin: 0 auto 10px; border: 2px solid var(--border-color); border-radius: 8px;"></div>
+                    <div style="text-align: center; margin-bottom: 10px;">
+                        <button type="button" onClick="take_snapshot()" class="btn-submit" style="width: auto; padding: 8px 16px;">📸 Capture Photo</button>
+                    </div>
+                    <div id="results" style="display:none; text-align: center; margin-bottom: 10px;">
+                        <img id="image_preview" src="" style="width: 320px; height: 240px; border-radius: 8px; border: 2px solid var(--primary);"/>
+                        <p style="color: var(--success); font-size: 14px; margin-top: 5px;">Face Captured Successfully!</p>
+                    </div>
+                    <input type="hidden" name="profile_image_b64" id="profile_image_b64" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Phone Number (10 digits)</label>
+                    <input type="tel" name="phone" class="form-input" placeholder="9876543210" pattern="[0-9]{10}"
+                        required title="10 digit phone number">
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div class="form-group">
+                        <label class="form-label">Security Password</label>
+                        <input type="password" name="password" class="form-input" placeholder="••••••••" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Confirm Password</label>
+                        <input type="password" name="confirm_password" class="form-input" placeholder="••••••••"
+                            required>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-submit">Secure Registration</button>
+            </form>
+
+            <div style="margin-top: 24px; text-align: center;">
+                <p style="font-size: 14px; color: var(--text-muted);">
+                    Already registered? <a href="/login"
+                        style="color: var(--primary); text-decoration: none; font-weight: 600;">Sign in here</a>
+                </p>
+            </div>
+        </div>
+    </div>
+    <script language="JavaScript">
+        Webcam.set({
+            width: 320,
+            height: 240,
+            image_format: 'jpeg',
+            jpeg_quality: 90,
+            constraints: { facingMode: "user" }
+        });
+        Webcam.attach('#my_camera');
+
+        function take_snapshot() {
+            Webcam.snap(function (data_uri) {
+                document.getElementById('profile_image_b64').value = data_uri;
+                document.getElementById('image_preview').src = data_uri;
+                document.getElementById('results').style.display = 'block';
+                document.getElementById('my_camera').style.display = 'none';
+            });
+        }
+        
+        document.querySelector('form').onsubmit = function(e) {
+            if(!document.getElementById('profile_image_b64').value) {
+                e.preventDefault();
+                alert("Please capture your profile image first!");
+            }
+        };
+    </script>
+</body>
+
+</html>

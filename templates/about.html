@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About | VoteSure+</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+</head>
+
+<body>
+    <div class="blob" style="top: -100px; right: -100px;"></div>
+
+    <div class="sidebar">
+        <div class="brand">VoteSure+</div>
+        <ul class="sidebar-menu">
+            <li><a href="/" class="sidebar-item">🏠 <span>Home</span></a></li>
+            <li><a href="/about" class="sidebar-item active">ℹ️ <span>About System</span></a></li>
+            <li><a href="/vote" class="sidebar-item">🗳️ <span>Cast Vote</span></a></li>
+            <li><a href="/profile" class="sidebar-item">👤 <span>My Profile</span></a></li>
+            <li style="margin-top: auto;"><a href="/logout" class="sidebar-item">🚪 <span>Logout</span></a></li>
+        </ul>
+    </div>
+
+    <div class="main-content" style="display: flex; align-items: center; justify-content: center;">
+        <header style="margin-bottom: 48px;">
+            <h1 class="title" style="text-align: left; margin-bottom: 8px;">About VoteSure+</h1>
+            <p style="color: var(--text-muted);">Decentralized Biometric Encryption Voting Framework.</p>
+        </header>
+
+        <div class="card" style="max-width: 800px; margin-bottom: 32px;">
+            <h2 style="font-size: 20px; margin-bottom: 16px;">What is VoteSure+?</h2>
+            <p style="color: var(--text-muted); line-height: 1.8;">
+                VoteSure+ is a next-generation voting infrastructure built on the principles of transparency and
+                security.
+                By leveraging advanced biometric hashing and multi-factor authentication, we ensure that every ballot is
+                authentic,
+                tamper-proof, and private.
+            </p>
+        </div>
+
+        <div
+            style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 24px; max-width: 800px;">
+            <div class="stat-card">
+                <div style="font-size: 32px; margin-bottom: 16px;">🔒</div>
+                <div style="font-weight: 700; margin-bottom: 8px;">Secure Hash</div>
+                <p style="font-size: 13px; color: var(--text-muted);">End-to-end encrypted ballots.</p>
+            </div>
+            <div class="stat-card">
+                <div style="font-size: 32px; margin-bottom: 16px;">👤</div>
+                <div style="font-weight: 700; margin-bottom: 8px;">Biometric</div>
+                <p style="font-size: 13px; color: var(--text-muted);">Face recognition verification.</p>
+            </div>
+            <div class="stat-card">
+                <div style="font-size: 32px; margin-bottom: 16px;">📱</div>
+                <div style="font-weight: 700; margin-bottom: 8px;">OTP Sync</div>
+                <p style="font-size: 13px; color: var(--text-muted);">Fast mobile verification loops.</p>
+            </div>
+        </div>
+
+        <div class="card" style="max-width: 800px; margin-top: 32px;">
+            <h2 style="font-size: 20px; margin-bottom: 16px;">Our Mission</h2>
+            <p style="color: var(--text-muted); line-height: 1.8;">
+                To democratize the voting process through technological excellence, providing a friction-less
+                experience that maintains the absolute integrity of democratic institutions.
+            </p>
+        </div>
+
+        <center style="margin-top: 40px;">
+            <a href="/" style="color: var(--primary); text-decoration: none; font-weight: 700;">← Back to Home</a>
+        </center>
+    </div>
+</body>
+
+</html>
